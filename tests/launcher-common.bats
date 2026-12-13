@@ -39,6 +39,7 @@ setup() {
 	unset WISPR_USE_WAYLAND
 	unset WISPR_USE_X11
 	unset WISPR_DISABLE_GPU
+	unset WISPR_PLASMA_SERVICE
 	unset XDG_CURRENT_DESKTOP
 	unset XDG_SESSION_TYPE
 	unset XDG_SESSION_ID
@@ -83,6 +84,31 @@ teardown() {
 @test "wispr_config_dir: falls back to HOME/.config when XDG_CONFIG_HOME unset" {
 	unset XDG_CONFIG_HOME
 	[[ $(wispr_config_dir) == "$HOME/.config/Wispr Flow" ]]
+}
+
+@test "Plasma session: preserve literal desktop arguments and stop the parent first" {
+	export KDE_SESSION_VERSION=6 DISPLAY=:1
+	systemctl() { return 0; }
+	systemd-run() { printf '%s\n' "$@"; }
+	run start_plasma_service /usr/bin/wispr-flow 'wispr-flow://open/$HOME a'
+	[[ $status == 0 ]]
+	[[ $output == *'--property=KillMode=mixed'* ]]
+	[[ $output == *'--property=PartOf=graphical-session.target'* ]]
+	[[ $output == *'--expand-environment=no'* ]]
+	[[ ${lines[-2]} == /usr/bin/wispr-flow ]]
+	[[ ${lines[-1]} == 'wispr-flow://open/$HOME a' ]]
+}
+
+@test "Plasma session: fall back without a session or inside the service" {
+	export KDE_SESSION_VERSION=6 DISPLAY=:1
+	systemd-run() { echo unexpected; }
+	systemctl() { return 1; }
+	run start_plasma_service /usr/bin/wispr-flow --hidden
+	[[ $status != 0 && -z $output ]]
+	systemctl() { return 0; }
+	export WISPR_PLASMA_SERVICE=1
+	run start_plasma_service /usr/bin/wispr-flow --hidden
+	[[ $status != 0 && -z $output ]]
 }
 
 # =============================================================================

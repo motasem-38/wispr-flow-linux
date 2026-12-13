@@ -193,6 +193,22 @@ build_electron_args() {
 	fi
 }
 
+# Let Electron stop its own children when Plasma ends the session.
+start_plasma_service() {
+	[[ ${KDE_SESSION_VERSION:-} == 6 && ${WISPR_PLASMA_SERVICE:-} != 1 ]] ||
+		return 1
+	check_display || return 1
+	command -v systemd-run >/dev/null || return 1
+	systemctl --user is-active --quiet graphical-session.target || return 1
+	systemd-run --user --quiet --collect --service-type=exec \
+		--description='Wispr Flow' --expand-environment=no \
+		--property=PartOf=graphical-session.target --property=KillMode=mixed \
+		--setenv=WISPR_PLASMA_SERVICE=1 --setenv=PATH --setenv=DISPLAY \
+		--setenv=WAYLAND_DISPLAY --setenv=KDE_SESSION_VERSION \
+		--setenv=WISPR_USE_X11 --setenv=WISPR_USE_WAYLAND \
+		--setenv=WISPR_DISABLE_GPU -- "$@"
+}
+
 # Set common environment variables.
 setup_electron_env() {
 	# ELECTRON_FORCE_IS_PACKAGED makes app.isPackaged return true so the

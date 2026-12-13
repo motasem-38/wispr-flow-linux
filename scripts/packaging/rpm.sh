@@ -141,6 +141,11 @@ if [[ "\${1:-}" == '--install-udev-rules' ]]; then
 	exit \$?
 fi
 
+if [[ \${1:-} == '--desktop-session' || \${1:-} == '--hidden' ]]; then
+	[[ \$1 == '--desktop-session' ]] && shift
+	start_plasma_service '/usr/bin/$NAME' "\$@" && exit 0
+fi
+
 setup_logging || exit 1
 setup_electron_env
 cleanup_stale_lock
@@ -176,7 +181,7 @@ cat > "$PKGROOT/usr/share/applications/$NAME.desktop" <<EOF
 Name=Wispr Flow
 Comment=Voice dictation that types into your focused app
 GenericName=Voice Dictation
-Exec=$NAME %U
+Exec=$NAME --desktop-session %U
 Icon=$NAME
 Terminal=false
 Type=Application
