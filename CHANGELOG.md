@@ -8,6 +8,14 @@ Flow app version is tracked separately by the `+wispr{X.Y.Z}` suffix.
 
 ## [Unreleased]
 
+### Fixed
+
+- On KDE XWayland the Flow Bar controls (Cancel, Finish, "See changes")
+  stay clickable after the bar opens from its hidden state (#177). The
+  status window is shaped from the renderer's own clickable rectangles
+  instead of pointer polling, and the KDE launcher now defaults to
+  XWayland. Set `WISPR_USE_WAYLAND=1` to keep native Wayland.
+
 ### Changed
 
 - Wispr Flow 1.6.1337. Upstream's credential store for extension

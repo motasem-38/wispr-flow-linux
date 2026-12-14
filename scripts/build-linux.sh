@@ -374,6 +374,11 @@ step3_patch_bundle() {
     auto "Running linux-status-compact.sh on $target_bundle"
     bash "$SCRIPT_DIR/patches/linux-status-compact.sh" "$target_bundle" \
       || die "linux-status-compact.sh failed -- see its output above."
+    # Shape X11 status windows from renderer-reported controls. This is
+    # separate from the native-Wayland compact fallback.
+    auto "Running linux-x11-pill.sh on $target_bundle"
+    bash "$SCRIPT_DIR/patches/linux-x11-pill.sh" "$target_bundle" \
+      || die "linux-x11-pill.sh failed -- see its output above."
 
     # Renderer + preload patches live alongside the main bundle under .webpack/.
     local webpack_root="${target_bundle%/main/index.js}"

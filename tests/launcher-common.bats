@@ -317,6 +317,40 @@ teardown() {
 	! has_electron_arg '--ozone-platform=wayland'
 }
 
+@test "build_electron_args: KDE Wayland defaults to XWayland" {
+	is_wayland=true
+	XDG_CURRENT_DESKTOP='KDE'
+	DISPLAY=':0'
+	setup_logging
+	build_electron_args deb
+	has_electron_arg '--ozone-platform=x11'
+	run has_electron_arg '--ozone-platform=wayland'
+	[[ $status -ne 0 ]]
+}
+
+@test "build_electron_args: KDE + WISPR_USE_WAYLAND=1 stays native" {
+	is_wayland=true
+	XDG_CURRENT_DESKTOP='KDE'
+	DISPLAY=':0'
+	WISPR_USE_WAYLAND=1
+	setup_logging
+	build_electron_args deb
+	has_electron_arg '--ozone-platform=wayland'
+	run has_electron_arg '--ozone-platform=x11'
+	[[ $status -ne 0 ]]
+}
+
+@test "build_electron_args: KDE without DISPLAY keeps auto-detect" {
+	is_wayland=true
+	XDG_CURRENT_DESKTOP='KDE'
+	setup_logging
+	build_electron_args deb
+	run has_electron_arg '--ozone-platform=x11'
+	[[ $status -ne 0 ]]
+	run has_electron_arg '--ozone-platform=wayland'
+	[[ $status -ne 0 ]]
+}
+
 @test "build_electron_args: WISPR_USE_WAYLAND=1 adds native Wayland flags" {
 	is_wayland=true
 	WISPR_USE_WAYLAND=1

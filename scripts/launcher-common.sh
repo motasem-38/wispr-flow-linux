@@ -185,6 +185,14 @@ build_electron_args() {
 		# Override a system-wide GDK_BACKEND=x11 that would otherwise stop
 		# GTK from connecting to the compositor (blurry/failed HiDPI).
 		export GDK_BACKEND=wayland
+	elif [[ -n ${DISPLAY:-} ]] \
+		&& [[ ${XDG_CURRENT_DESKTOP,,} == *kde* \
+			|| ${XDG_CURRENT_DESKTOP,,} == *plasma* ]]; then
+		# KDE default: run on XWayland so the status pill gets the
+		# renderer-shaped X11 input region (see linux-x11-pill.sh).
+		# Native Wayland remains available via WISPR_USE_WAYLAND=1.
+		log_message 'KDE Wayland - XWayland (Ozone X11) backend (default)'
+		electron_args+=('--ozone-platform=x11')
 	else
 		# Default: let Electron 42 auto-detect (Ozone picks Wayland when
 		# WAYLAND_DISPLAY is set). The uinput injection path does not

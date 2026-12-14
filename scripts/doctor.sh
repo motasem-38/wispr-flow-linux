@@ -73,6 +73,10 @@ _doctor_check_display() {
 			_info 'Mode: XWayland forced (WISPR_USE_X11=1)'
 		elif [[ ${WISPR_USE_WAYLAND:-} == '1' ]]; then
 			_info 'Mode: native Wayland forced (WISPR_USE_WAYLAND=1)'
+		elif [[ -n ${DISPLAY:-} ]] \
+			&& [[ ${XDG_CURRENT_DESKTOP,,} == *kde* \
+				|| ${XDG_CURRENT_DESKTOP,,} == *plasma* ]]; then
+			_info 'Mode: XWayland default on KDE (WISPR_USE_WAYLAND=1 for native)'
 		else
 			_info 'Mode: Electron Ozone auto-detect (default)'
 		fi

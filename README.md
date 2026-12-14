@@ -2,12 +2,15 @@
 
 ## Fedora KDE build by motasem-38
 
-[Download the x86_64 RPM and SHA-256 checksums](https://github.com/motasem-38/wispr-flow-linux/releases/latest)
+[Download the Updated x86_64 RPM and SHA-256 checksums](https://github.com/motasem-38/wispr-flow-linux/releases/latest)
 for Wispr Flow 1.6.1337. This build reports paste results to automatic Polish,
 uses Ctrl+Shift+V in Konsole and finds Qt 6 tools for KDE URL registration.
 On Plasma 6, menu and login launches use a systemd user service when available
 so Electron can shut down its children at logout. To quit a running instance,
-run `wispr-flow --quit-app`.
+run `wispr-flow --quit-app`. On KDE Wayland the launcher now defaults to
+XWayland, where the Flow Bar's Cancel, Finish and See changes controls stay
+clickable after opening from the hidden state; set `WISPR_USE_WAYLAND=1`
+to run natively on Wayland instead.
 
 To build this fork, install the [build prerequisites](docs/building.md) and
 Rust, then run these commands from the packaging checkout. `HELPER_BIN` selects
@@ -19,7 +22,7 @@ git clone https://github.com/motasem-38/helper.git ../wispr-helper
 git -C ../wispr-helper checkout --detach 80dbabd8d1bd601dd6716cb3485d536cb8de3345
 cargo build --manifest-path ../wispr-helper/Cargo.toml --locked --release
 HELPER_BIN="$PWD/../wispr-helper/target/release/wispr-flow-linux-helper" \
-  ./build.sh --build rpm --release-tag v1.0.5.1+wispr1.6.1337
+  ./build.sh --build rpm --release-tag v1.0.5.2+wispr1.6.1337
 ```
 
 ## Upstream project and packages
